@@ -1,0 +1,52 @@
+name: jjamtong-execution
+x-environment: &environment
+  JDBC_URL: jdbc:postgresql://postgres:5432/board
+  DB_USER: lab
+  DB_PASSWORD: synthetic-local-only
+  KAFKA_BOOTSTRAP: kafka:9092
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+x-limits: &limits
+  mem_limit: 512m
+  cpus: 1
+  stop_grace_period: 10s
+  networks: [sandbox]
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+    interval: 2s
+    timeout: 2s
+    retries: 40
+services:
+  mvc-platform:
+    <<: *limits
+    image: jjamtong-sandbox/execution-mvc:${JJAM_EXEC_BUILD:-execution-probe-b1}
+    build:
+      context: .
+      args: {MODULE: execution-mvc, BUILD_ID: "${JJAM_EXEC_BUILD:-execution-probe-b1}"}
+    environment:
+      <<: *environment
+      PROBE_MODE: mvc-platform
+      SPRING_THREADS_VIRTUAL_ENABLED: "false"
+    ports: ["127.0.0.1:28280:8080"]
+  mvc-virtual:
+    <<: *limits
+    image: jjamtong-sandbox/execution-mvc:${JJAM_EXEC_BUILD:-execution-probe-b1}
+    environment:
+      <<: *environment
+      PROBE_MODE: mvc-virtual
+      SPRING_THREADS_VIRTUAL_ENABLED: "true"
+    ports: ["127.0.0.1:28281:8080"]
+    depends_on: {mvc-platform: {condition: service_healthy}}
+  netty:
+    <<: *limits
+    image: jjamtong-sandbox/execution-netty:${JJAM_EXEC_BUILD:-execution-probe-b1}
+    build:
+      context: .
+      args: {MODULE: execution-netty, BUILD_ID: "${JJAM_EXEC_BUILD:-execution-probe-b1}"}
+    environment:
+      <<: *environment
+      PROBE_MODE: netty
+    ports: ["127.0.0.1:28282:8080"]
+    depends_on: {mvc-virtual: {condition: service_healthy}}
+networks:
+  sandbox: {external: true, name: jjamtong-sandbox_default}
