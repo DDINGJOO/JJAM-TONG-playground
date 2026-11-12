@@ -41,6 +41,8 @@ python3 scripts/verify.py
 
 `scripts/build.py`는 라이브러리를 대상 저장소의 `.local/m2`에만 설치한다. `sandbox-b1`과 `sandbox-b2` 빌드를 각각 만들며, 빌드 ID를 JAR manifest에 넣어 최종 파일 내용과 해시값(digest)이 다르게 만들어지는지 확인한다. 두 빌드는 같은 소스 revision을 사용할 수 있다. 소스 변경 전후 비교와 자동 메서드 분석을 검증했다는 뜻은 아니다.
 
+`python3 scripts/verify.py --check-parser`는 Docker를 호출하지 않고 Kafka CLI의 미사용 파티션·최초 메시지 미커밋·정상 커밋 세 입력을 검사한다. CLI의 `-`는 수치 0으로 바꾸지 않고 미확인 값으로 보존한다. 통합 검사도 이 사전 검사를 먼저 실행한다.
+
 `scripts/verify.py`는 이 프로젝트의 Compose 리소스를 기동하고 아래 시나리오를 실행한다. 이미 실행 중이면 `--no-start`로 빌드를 생략한다. Redis·Kafka 중지는 `jjamtong-sandbox` 프로젝트 안에서만 수행하며, 검사 후 `finally` 절에서 다시 시작한다. 검증 전후에 기존 다른 컨테이너 ID와 이름이 유지되는지도 확인한다.
 
 ```sh

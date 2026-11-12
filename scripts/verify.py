@@ -46,20 +46,47 @@ def activities(post_id):
 def ready(base=API):
     s,_,b=request("/actuator/health/readiness",base=base);return s==200 and b["status"]=="UP"
 
+def parse_consumer_offsets(output):
+    """A dash is unavailable metadata, not a numeric zero."""
+    lines=[line.split() for line in output.splitlines() if line.startswith("activity-projection-v1") and "board.events" in line]
+    def number(value):
+        return None if value=="-" else int(value)
+    return {int(x[2]): {"current":number(x[3]), "end":number(x[4]), "lag":number(x[5])} for x in lines if len(x)>5}
+
 def consumer_offsets():
     output=compose("exec","-T","kafka","/opt/kafka/bin/kafka-consumer-groups.sh","--bootstrap-server","localhost:9092","--describe","--group","activity-projection-v1",capture=True).stdout
-    lines=[line.split() for line in output.splitlines() if line.startswith("activity-projection-v1") and "board.events" in line]
-    return {int(x[2]): {"current":0 if x[3]=="-" else int(x[3]), "end":int(x[4]), "lag":0 if x[5]=="-" and x[4]=="0" else int(x[5])} for x in lines if len(x)>5}
+    return parse_consumer_offsets(output)
+
+def offsets_caught_up(offsets):
+    def complete(row):
+        if row["end"]==0 and row["current"] in (None,0) and row["lag"] in (None,0):
+            return True  # Explicitly empty log; there is no event to acknowledge.
+        return (row["current"] is not None and row["end"] is not None
+                and row["current"]==row["end"] and row["lag"]==0)
+    return bool(offsets) and all(complete(row) for row in offsets.values())
 
 def caught_up():
-    offsets=consumer_offsets()
-    return bool(offsets) and all(x["lag"]==0 for x in offsets.values())
+    return offsets_caught_up(consumer_offsets())
+
+def verify_parser_fixtures():
+    unused=parse_consumer_offsets("activity-projection-v1 board.events 0 - 0 - consumer host client")
+    first_record=parse_consumer_offsets("activity-projection-v1 board.events 0 - 1 - consumer host client")
+    committed=parse_consumer_offsets("activity-projection-v1 board.events 0 1 1 0 consumer host client")
+    assert unused=={0:{"current":None,"end":0,"lag":None}} and offsets_caught_up(unused)
+    assert first_record=={0:{"current":None,"end":1,"lag":None}} and not offsets_caught_up(first_record)
+    assert committed=={0:{"current":1,"end":1,"lag":0}} and offsets_caught_up(committed)
+    assert not offsets_caught_up({0:{"current":1,"end":2,"lag":1}})
+    assert not offsets_caught_up({0:{"current":None,"end":None,"lag":None}})
+    return {"unused_empty_partition":True,"first_record_uncommitted_unknown_preserved":True,"normal_committed_partition":True}
 
 def postgres_admin(sql):
     return compose("exec","-T","postgres","psql","-U","lab","-d","postgres","-v","ON_ERROR_STOP=1","-c",sql,capture=True)
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--no-start",action="store_true");args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--no-start",action="store_true");parser.add_argument("--check-parser",action="store_true");args=parser.parse_args()
+    parser_fixtures=verify_parser_fixtures()
+    if args.check_parser:
+        print(json.dumps(parser_fixtures,indent=2));return
     local=ROOT/".local";local.mkdir(exist_ok=True)
     baseline=subprocess.run(["docker","ps","--format","{{.ID}} {{.Names}}"],check=True,text=True,capture_output=True).stdout.splitlines()
     unrelated={line for line in baseline if "jjamtong-sandbox" not in line}
@@ -126,13 +153,13 @@ def main():
             blocked=consumer_offsets()
             affected=[partition for partition,x in blocked.items() if x["end"]>baseline[partition]["end"]]
             assert affected,blocked
-            assert all(blocked[p]["current"]==baseline[p]["current"] and blocked[p]["lag"]>=1 for p in affected),(baseline,blocked)
+            assert all(blocked[p]["current"]==baseline[p]["current"] and (blocked[p]["lag"] is None or blocked[p]["lag"]>=1) for p in affected),(baseline,blocked)
         finally:
             postgres_admin("ALTER DATABASE activity ALLOW_CONNECTIONS true")
         projected=wait_for(lambda:activities(post["id"]),90)
         assert len(projected)==1,projected
         assert wait_for(caught_up)
-        return {"activity_db_connections_disabled":True,"activity_http_status_while_blocked":status,"failed_delivery_attempts":attempts,"published_outbox_retained_consumer_offset":True,"projection_count_after_recovery":len(projected)}
+        return {"activity_db_connections_disabled":True,"activity_http_status_while_blocked":status,"failed_delivery_attempts":attempts,"lag_during_outage":{str(p):blocked[p]["lag"] for p in affected},"published_outbox_retained_consumer_offset":True,"projection_count_after_recovery":len(projected)}
     check("consumer-database-outage-retains-offset-and-recovers",consumer_database_failure)
     def delay():
         s,_,_=request("/_test/faults","POST",{"delayMillis":1000,"failNextWrite":False});assert s==200
@@ -186,7 +213,7 @@ def main():
         cid=compose("ps","-q",service,capture=True).stdout.strip()
         raw=subprocess.run(["docker","inspect",cid,"--format","{{json .Config.Image}} {{json .Image}}"],check=True,capture_output=True,text=True).stdout.strip()
         versions[service]=raw
-    result={"recorded_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"passed":len(RESULTS),"scenarios":RESULTS,"images":versions,"unrelated_containers_preserved":True,"limitations":["local synthetic target, not production workload","no real AWS RDS or Kubernetes execution","no automatic method analysis or runtime tracing","single outbox publisher; no multi-pod claiming validation","poison records retry without limit and stall consumer progress; no DLQ policy yet"]}
+    result={"recorded_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"passed":len(RESULTS),"parser_fixtures":parser_fixtures,"scenarios":RESULTS,"images":versions,"unrelated_containers_preserved":True,"limitations":["local synthetic target, not production workload","no real AWS RDS or Kubernetes execution","no automatic method analysis or runtime tracing","single outbox publisher; no multi-pod claiming validation","poison records retry without limit and stall consumer progress; no DLQ policy yet"]}
     (local/"verification-results.json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))
 
