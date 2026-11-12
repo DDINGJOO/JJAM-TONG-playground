@@ -86,6 +86,7 @@ services:
       DB_USER: lab
       DB_PASSWORD: synthetic-local-only
       KAFKA_BOOTSTRAP: kafka:9092
+      JJAM_TEST_FAULTS: "true"
     ports: ["127.0.0.1:28181:8080"]
     depends_on:
       postgres: {condition: service_healthy}

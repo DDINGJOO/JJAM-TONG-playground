@@ -46,10 +46,17 @@ def activities(post_id):
 def ready(base=API):
     s,_,b=request("/actuator/health/readiness",base=base);return s==200 and b["status"]=="UP"
 
-def caught_up():
+def consumer_offsets():
     output=compose("exec","-T","kafka","/opt/kafka/bin/kafka-consumer-groups.sh","--bootstrap-server","localhost:9092","--describe","--group","activity-projection-v1",capture=True).stdout
     lines=[line.split() for line in output.splitlines() if line.startswith("activity-projection-v1") and "board.events" in line]
-    return bool(lines) and all(len(x)>5 and (x[5]=="0" or (x[3]=="-" and x[4]=="0" and x[5]=="-")) for x in lines)
+    return {int(x[2]): {"current":0 if x[3]=="-" else int(x[3]), "end":int(x[4]), "lag":0 if x[5]=="-" and x[4]=="0" else int(x[5])} for x in lines if len(x)>5}
+
+def caught_up():
+    offsets=consumer_offsets()
+    return bool(offsets) and all(x["lag"]==0 for x in offsets.values())
+
+def postgres_admin(sql):
+    return compose("exec","-T","postgres","psql","-U","lab","-d","postgres","-v","ON_ERROR_STOP=1","-c",sql,capture=True)
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--no-start",action="store_true");args=parser.parse_args()
@@ -100,6 +107,33 @@ def main():
         assert before==after and len(after)==1,(before,after)
         return {"event_id_replayed":True,"consumer_lag_zero":True,"projection_count":len(after)}
     check("duplicate-event-no-duplicate-effect",duplicate)
+    def consumer_database_failure():
+        assert wait_for(caught_up)
+        baseline=consumer_offsets()
+        assert request("/_test/consumer/reset","POST",base=WORKER)[0]==200
+        try:
+            postgres_admin("ALTER DATABASE activity ALLOW_CONNECTIONS false")
+            postgres_admin("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='activity'")
+            post=create("synthetic-consumer-database-outage")
+            wait_for(lambda:request("/_test/outbox/"+post["id"])[2][0]["published"])
+            status,_,_=request("/activities/"+post["id"],base=WORKER)
+            assert status==500,status
+            def twelve_failures():
+                code,_,body=request("/_test/consumer",base=WORKER)
+                assert code==200
+                return body["maxDeliveryAttempt"] if body["maxDeliveryAttempt"]>=12 else None
+            attempts=wait_for(twelve_failures,90)
+            blocked=consumer_offsets()
+            affected=[partition for partition,x in blocked.items() if x["end"]>baseline[partition]["end"]]
+            assert affected,blocked
+            assert all(blocked[p]["current"]==baseline[p]["current"] and blocked[p]["lag"]>=1 for p in affected),(baseline,blocked)
+        finally:
+            postgres_admin("ALTER DATABASE activity ALLOW_CONNECTIONS true")
+        projected=wait_for(lambda:activities(post["id"]),90)
+        assert len(projected)==1,projected
+        assert wait_for(caught_up)
+        return {"activity_db_connections_disabled":True,"activity_http_status_while_blocked":status,"failed_delivery_attempts":attempts,"published_outbox_retained_consumer_offset":True,"projection_count_after_recovery":len(projected)}
+    check("consumer-database-outage-retains-offset-and-recovers",consumer_database_failure)
     def delay():
         s,_,_=request("/_test/faults","POST",{"delayMillis":1000,"failNextWrite":False});assert s==200
         try:
@@ -152,7 +186,7 @@ def main():
         cid=compose("ps","-q",service,capture=True).stdout.strip()
         raw=subprocess.run(["docker","inspect",cid,"--format","{{json .Config.Image}} {{json .Image}}"],check=True,capture_output=True,text=True).stdout.strip()
         versions[service]=raw
-    result={"recorded_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"passed":len(RESULTS),"scenarios":RESULTS,"images":versions,"unrelated_containers_preserved":True,"limitations":["local synthetic target, not production workload","no real AWS RDS or Kubernetes execution","no automatic method analysis or runtime tracing","single outbox publisher; no multi-pod claiming validation"]}
+    result={"recorded_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"passed":len(RESULTS),"scenarios":RESULTS,"images":versions,"unrelated_containers_preserved":True,"limitations":["local synthetic target, not production workload","no real AWS RDS or Kubernetes execution","no automatic method analysis or runtime tracing","single outbox publisher; no multi-pod claiming validation","poison records retry without limit and stall consumer progress; no DLQ policy yet"]}
     (local/"verification-results.json").write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result,indent=2))
 

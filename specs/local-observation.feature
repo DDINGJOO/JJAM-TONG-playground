@@ -32,3 +32,11 @@ Feature: 별도 MSA에서 관측 도구를 검증할 실행 조건을 재현한�
     Then 각 서비스 sidecar의 SHA256이 실행 JAR과 같다
     And 분석 인덱스가 없으므로 연결 상태는 UNRESOLVED다
     And 서로 다른 빌드의 최종 JAR digest를 구분한다
+
+  Scenario: 활동 DB 장애 중 소비한 기록을 버리지 않는다
+    Given 소비자의 미처리 메시지가 없다
+    When 활동 DB의 연결을 차단하고 기존 연결을 종료한다
+    And 게시판에 새 글을 저장하고 outbox를 Kafka에 발행한다
+    Then 12회 이상 실패해도 해당 메시지의 소비 offset은 진행하지 않는다
+    When 활동 DB 연결을 복구한다
+    Then 같은 이벤트의 활동이 한 번 반영되고 미처리 메시지가 없어진다
