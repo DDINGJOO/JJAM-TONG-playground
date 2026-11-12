@@ -50,4 +50,20 @@ class ProbeContextTest {
         assertThrows(IllegalArgumentException.class, () -> ProbeContext.requestParent("missing"));
         assertThrows(IllegalArgumentException.class, () -> ProbeContext.requestParent("00-" + "0".repeat(32) + "-1111111111111111-01"));
     }
+
+    @Test void sdkRandomFlagAndUnknownBitsRemainOpaqueCarrierData() {
+        for (String flags : new String[] {"00", "01", "03", "a0", "ff"}) {
+            String parent = FIRST.substring(0, 53) + flags;
+            assertEquals(parent, ProbeContext.requestParent(parent));
+            try (var scope = ProbeContext.open(parent)) { assertEquals(parent, ProbeContext.current()); }
+            assertNull(ProbeContext.current());
+        }
+    }
+
+    @Test void malformedFlagsAndZeroSpanIdStillFailClosed() {
+        for (String flags : new String[] {"0", "001", "0g", "FF", "+1"}) {
+            assertThrows(IllegalArgumentException.class, () -> ProbeContext.requestParent(FIRST.substring(0, 53) + flags));
+        }
+        assertThrows(IllegalArgumentException.class, () -> ProbeContext.requestParent("00-" + "1".repeat(32) + "-" + "0".repeat(16) + "-03"));
+    }
 }

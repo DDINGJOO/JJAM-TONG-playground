@@ -6,7 +6,8 @@ import java.util.regex.Pattern;
 /** Explicit context used only by the synthetic fixture, not automatic instrumentation. */
 public final class ProbeContext {
     private static final ThreadLocal<String> CURRENT = new ThreadLocal<>();
-    private static final Pattern CONTROLLED_PARENT = Pattern.compile("00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]");
+    // Carry the whole flags byte opaquely; sampled and other SDK/spec flags may coexist.
+    private static final Pattern CONTROLLED_PARENT = Pattern.compile("00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}");
 
     private ProbeContext() { }
 
