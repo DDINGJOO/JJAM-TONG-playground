@@ -1,0 +1,2 @@
+CREATE DATABASE board;
+CREATE DATABASE activity;
