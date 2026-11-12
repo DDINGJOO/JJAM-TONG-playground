@@ -24,7 +24,7 @@ public final class Main {
             }
         }
         if (!Set.of("normal", "denied", "overload", "jdbc", "cache", "reflection", "async", "recursive", "error", "excluded").contains(scenario)
-                || iterations < 1 || iterations > 100 || warmup < 0 || warmup > 1000) {
+                || iterations < 1 || iterations > 10000 || warmup < 0 || warmup > 1000) {
             throw new IllegalArgumentException("Invalid bounded fixture input");
         }
         String variant;
