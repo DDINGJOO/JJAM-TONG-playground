@@ -22,8 +22,8 @@ class PostWriteService {
     public Post create(String title, String content) {
         Post p = new Post(UUID.randomUUID().toString(), normalizeTitle(title), validate(content,"content", 4000));
         jdbc.update("INSERT INTO posts(id,title,content) VALUES (?::uuid,?,?)", p.id(), p.title(), p.content());
+        appendEvent(p, "CREATED");
         faults.afterPostWrite(jdbc);
-        appendEvent(p,"CREATED");
         return p;
     }
 
