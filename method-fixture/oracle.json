@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 1,
+  "description": "Hand-authored independent expectations; generic method instrumentation selected mode only. No analyzer/telemetry output used to create this file.",
+  "instrumentationIncludePackage": "fixture.board",
+  "constructorsAndJdkCalls": "outside this minimum oracle",
+  "methodCatalog": {
+    "main": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"},
+    "scenario": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "list": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "lookup": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"},
+    "validate": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"},
+    "validateV2": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"},
+    "never": {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "jdbc": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "jdbcOverload": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"},
+    "cache": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "cacheOverload": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"},
+    "declaredFind": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "declaredFindOverload": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"},
+    "reflection": {"class": "fixture.board.Service", "method": "reflective", "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"},
+    "async": {"class": "fixture.board.Service", "method": "async", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "task": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"},
+    "recursive": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"},
+    "error": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "excluded": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "external": {"class": "fixture.external.ExcludedGateway", "method": "lookup", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+    "native": {"class": "fixture.board.Service", "method": "nativeProbe", "descriptor": "()I"}
+  },
+  "variants": {
+    "A": {
+      "privateValidationMethod": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"},
+      "scenarios": {
+        "normal": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [{"caller": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}]
+        },
+        "denied": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "denied", "result": "ACCESS_DENIED"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "expectedErrorMethods": [{"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}]
+        },
+        "overload": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_LIMITED"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": []
+        },
+        "jdbc": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [{"caller": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}]
+        },
+        "cache": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "CACHE_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [{"caller": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}]
+        },
+        "reflection": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "reflective", "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "reflective", "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "reflection"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "staticResolution": "UNRESOLVED_REFLECTION_TARGET"
+        },
+        "async": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "async", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "async", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"}, "relation": "async-handoff"},
+            {"caller": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "requiresExecutorContextPropagation": true
+        },
+        "recursive": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "RECURSIVE_3"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "callee": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "relation": "recursive", "minimumOccurrences": 3}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "runtimeInvocationCounts": [{"method": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "count": 4}]
+        },
+        "error": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "error", "result": "EXPECTED_FAILURE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "expectedErrorMethods": [{"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}]
+        },
+        "excluded": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "EXCLUDED_AND_NATIVE_BOUNDARY"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.external.ExcludedGateway", "method": "lookup", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "nativeProbe", "descriptor": "()I"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "staticRequiredEdges": [
+            {"caller": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.external.ExcludedGateway", "method": "lookup", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "nativeProbe", "descriptor": "()I"}, "relation": "call"}
+          ]
+        }
+      },
+      "staticRequiredEdges": [
+        {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "callee": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "relation": "call"}
+      ],
+      "staticDispatchCandidates": [
+        {
+          "call": {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+          "possibleImplementations": [{"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}],
+          "claim": "possible candidates, not proof of both executing"
+        }
+      ],
+      "forbiddenStaticEdges": [
+        {"caller": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}
+      ]
+    },
+    "B": {
+      "privateValidationMethod": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"},
+      "scenarios": {
+        "normal": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [{"caller": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}]
+        },
+        "denied": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "denied", "result": "ACCESS_DENIED"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "expectedErrorMethods": [{"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}]
+        },
+        "overload": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_LIMITED"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": []
+        },
+        "jdbc": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [{"caller": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}]
+        },
+        "cache": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "CACHE_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [{"caller": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}]
+        },
+        "reflection": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "reflective", "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "reflective", "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "reflection"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "staticResolution": "UNRESOLVED_REFLECTION_TARGET"
+        },
+        "async": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "JDBC_SINGLE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "async", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "async", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"}, "relation": "async-handoff"},
+            {"caller": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "dispatch"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "requiresExecutorContextPropagation": true
+        },
+        "recursive": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "RECURSIVE_3"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "callee": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "relation": "recursive", "minimumOccurrences": 3}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "runtimeInvocationCounts": [{"method": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "count": 4}]
+        },
+        "error": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "error", "result": "EXPECTED_FAILURE"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "expectedErrorMethods": [{"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}]
+        },
+        "excluded": {
+          "expectedOutcome": {"kind": "BUSINESS_OUTCOME", "status": "ok", "result": "EXCLUDED_AND_NATIVE_BOUNDARY"},
+          "requiredEdges": [
+            {"caller": {"class": "fixture.board.Main", "method": "main", "descriptor": "([Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}
+          ],
+          "forbiddenRuntimeMethods": [
+            {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.external.ExcludedGateway", "method": "lookup", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"},
+            {"class": "fixture.board.Service", "method": "nativeProbe", "descriptor": "()I"}
+          ],
+          "forbiddenRuntimeEdges": [],
+          "staticRequiredEdges": [
+            {"caller": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.external.ExcludedGateway", "method": "lookup", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+            {"caller": {"class": "fixture.board.Service", "method": "excluded", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "nativeProbe", "descriptor": "()I"}, "relation": "call"}
+          ]
+        }
+      },
+      "staticRequiredEdges": [
+        {"caller": {"class": "fixture.board.Controller", "method": "scenario", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "neverExecuted", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "lookup", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;I)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "fail", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.AsyncLookup", "method": "run", "descriptor": "()V"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "callee": {"class": "fixture.board.Service", "method": "recursive", "descriptor": "(I)I"}, "relation": "call"}
+      ],
+      "staticDispatchCandidates": [
+        {
+          "call": {"caller": {"class": "fixture.board.Service", "method": "list", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "callee": {"class": "fixture.board.Repository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+          "possibleImplementations": [{"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}],
+          "claim": "possible candidates, not proof of both executing"
+        }
+      ],
+      "forbiddenStaticEdges": [
+        {"caller": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.JdbcRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"},
+        {"caller": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"}, "callee": {"class": "fixture.board.CachedRepository", "method": "find", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "relation": "call"}
+      ]
+    }
+  },
+  "staticBoundaries": [
+    {
+      "method": {"class": "fixture.board.Service", "method": "reflective", "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"},
+      "kind": "reflection-cli",
+      "resolution": "UNRESOLVED",
+      "reason": "Target class and method come from CLI; declared invocation on java.lang.reflect.Method is not proof of a concrete application callee"
+    },
+    {"method": {"class": "fixture.board.Service", "method": "async", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "kind": "executor-dispatch", "resolution": "HANDOFF", "reason": "submit(task) does not make AsyncLookup.run an ordinary direct Java call edge; runtime context connection is separately tested"},
+    {"method": {"class": "fixture.board.Service", "method": "nativeProbe", "descriptor": "()I"}, "kind": "native-body", "resolution": "UNSUPPORTED", "reason": "Native declaration has no Java method body; UnsatisfiedLinkError is handled by the fixture"},
+    {"method": {"class": "fixture.external.ExcludedGateway", "method": "lookup", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}, "kind": "excluded-package", "resolution": "OUT_OF_RUNTIME_INCLUDE_SCOPE", "reason": "Source call is known, while selected fixture.board instrumentation excludes fixture.external"}
+  ],
+  "variantChange": {
+    "A": "Service.validate(String)",
+    "B": "Service.validateV2(String)",
+    "oldMethodAbsentInB": {"class": "fixture.board.Service", "method": "validate", "descriptor": "(Ljava/lang/String;)V"},
+    "newMethodAbsentInA": {"class": "fixture.board.Service", "method": "validateV2", "descriptor": "(Ljava/lang/String;)V"},
+    "businessOutcomesPreserved": true,
+    "meaning": "Different effective source overlays from one repository revision, not two distinct Git commits"
+  }
+}
