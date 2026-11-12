@@ -9,9 +9,11 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 public class ActivityApplication {
     public static void main(String[] args) {
-        SpringApplication.run(ActivityApplication.class,args);
+        SpringApplication.run(ActivityApplication.class, args);
     }
-    @Bean BuildEvidence buildEvidence() throws IOException {
+
+    @Bean
+    BuildEvidence buildEvidence() throws IOException {
         return BuildEvidence.fromEnvironment();
     }
 }

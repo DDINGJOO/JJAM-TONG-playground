@@ -10,9 +10,11 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication @EnableScheduling
 public class BoardApplication {
     public static void main(String[] args) {
-        SpringApplication.run(BoardApplication.class,args);
+        SpringApplication.run(BoardApplication.class, args);
     }
-    @Bean BuildEvidence buildEvidence() throws IOException {
+
+    @Bean
+    BuildEvidence buildEvidence() throws IOException {
         return BuildEvidence.fromEnvironment();
     }
 }

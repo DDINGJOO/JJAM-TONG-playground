@@ -49,7 +49,7 @@ def ready(base=API):
 def caught_up():
     output=compose("exec","-T","kafka","/opt/kafka/bin/kafka-consumer-groups.sh","--bootstrap-server","localhost:9092","--describe","--group","activity-projection-v1",capture=True).stdout
     lines=[line.split() for line in output.splitlines() if line.startswith("activity-projection-v1") and "board.events" in line]
-    return bool(lines) and all(len(x)>5 and x[5]=="0" for x in lines)
+    return bool(lines) and all(len(x)>5 and (x[5]=="0" or (x[3]=="-" and x[4]=="0" and x[5]=="-")) for x in lines)
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--no-start",action="store_true");args=parser.parse_args()

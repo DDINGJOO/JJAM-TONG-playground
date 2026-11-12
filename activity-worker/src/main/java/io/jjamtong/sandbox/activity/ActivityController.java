@@ -9,14 +9,19 @@ import org.springframework.web.bind.annotation.*;
 final class ActivityController {
     private final JdbcTemplate jdbc;
     private final BuildEvidence evidence;
-    ActivityController(JdbcTemplate jdbc,BuildEvidence evidence) {
-        this.jdbc=jdbc;
-        this.evidence=evidence;
+    ActivityController(JdbcTemplate jdbc, BuildEvidence evidence) {
+        this.jdbc = jdbc;
+        this.evidence = evidence;
     }
-    @GetMapping("/activities/{postId}") Object activities(@PathVariable String postId) {
-        return jdbc.queryForList("SELECT event_id::text,post_id::text,action,title,origin_build FROM activities WHERE post_id=?::uuid ORDER BY occurred_at,event_id",postId);
+
+    @GetMapping("/activities/{postId}")
+    Object activities(@PathVariable String postId) {
+        return jdbc.queryForList("SELECT event_id::text,post_id::text,action,title,origin_build FROM activities WHERE post_id=?::uuid ORDER BY occurred_at,event_id",
+            postId);
     }
-    @GetMapping("/evidence/build") Map<String,Object> build() {
+
+    @GetMapping("/evidence/build")
+    Map<String, Object> build() {
         return evidence.view();
     }
 }
