@@ -67,9 +67,9 @@ docker compose down
 
 ## GitHub에서 자동으로 검사하는 범위
 
-[Playground CI](.github/workflows/ci.yml)는 `main` push·Pull Request·수동 실행에서 계약 라이브러리를 고정 커밋으로 빌드하고 앱의 두 빌드를 만든다. Java 테스트, Kafka 출력 파서 검사, 로컬 MSA의 9개 통합 시나리오를 실행한다. 사용한 Actions도 커밋 해시로 고정한다.
+[Playground CI](.github/workflows/ci.yml)는 `main` push·Pull Request·수동 실행에서 계약 라이브러리를 고정 커밋으로 빌드하고 앱의 두 빌드를 만든다. Java 테스트, JAR·sidecar 검증의 반례 검사, Kafka 출력 파서 검사, 로컬 MSA의 9개 통합 시나리오를 실행한다. Actions는 커밋 해시로, 외부 컨테이너 이미지는 digest로 고정하고 CI의 계약 라이브러리 빌드에는 Temurin `21.0.13+9`를 사용한다.
 
-빌드 결과에는 저장소 URL·Git 커밋·빌드 ID·모듈·최종 JAR SHA-256을 남긴다. CI는 빌드·통합 검사 보고서와 sidecar를 Actions artifact에 7일간 보관한다. CI 로그와 artifact는 공개 저장소의 합성 검증 자료이므로 실제 요청·자격증명·개인정보를 입력하지 않는다. CI는 완료 후 자기 Compose 리소스를 중지한다.
+빌드 결과에는 저장소 URL·Git 커밋·빌드 ID·모듈·최종 JAR SHA-256을 남긴다. 각 JAR의 실제 해시와 내부 manifest의 빌드 ID를 외부 sidecar·빌드 보고서와 대조한다. CI는 빌드·통합 검사 보고서와 sidecar를 Actions artifact에 7일간 보관한다. CI 로그와 artifact는 공개 저장소의 합성 검증 자료이므로 실제 요청·자격증명·개인정보를 입력하지 않는다. CI는 완료 후 자기 Compose 리소스를 중지한다.
 
 여기까지는 **테스트 앱의 빌드·검증 자동화**다. 메서드 분석 결과의 JJAM-TONG 서버 업로드, 지속적인 Trace 수집과 화면 갱신은 아직 연결하지 않았다. Kubernetes·AWS 배포도 이 workflow에서 수행하지 않는다. workflow에는 저장소 읽기 권한만 주며 배포용 secret을 요구하지 않는다. 권한과 이벤트 설정은 [GitHub의 토큰 권한 문서](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)와 [실행 이벤트 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)를 따른다.
 
@@ -110,7 +110,7 @@ docker compose down
 
 향후 Deployment는 앱별로 나누고 환경 설정은 ConfigMap·Secret으로 공급한다. liveness와 readiness에는 `/actuator/health/liveness`, `/actuator/health/readiness`를 사용한다. Compose는 앱별 512MiB, Redis 128MiB, PostgreSQL 384MiB, Kafka 1GiB의 상한을 둔다. 현재 outbox publisher는 단일 인스턴스이며 다중 Pod의 claim·잠금·이벤트 순서 보장은 검증하지 않았다.
 
-로컬 PostgreSQL은 RDS PostgreSQL과 연결할 JDBC 설정과 트랜잭션 경로를 준비하는 용도다. RDS IAM 인증·TLS·장애 전환·AWS 네트워크·실제 저장소 I/O는 검증하지 않았다. Kubernetes manifest 적용이나 실제 클러스터 기동도 이번 범위에서 수행하지 않았다.
+로컬 PostgreSQL은 PostgreSQL 호환 JDBC 설정과 트랜잭션 경로만 검증한다. RDS PostgreSQL 연결, IAM 인증·TLS·장애 전환·AWS 네트워크·실제 저장소 I/O는 검증하지 않았다. Kubernetes manifest 적용이나 실제 클러스터 기동도 이번 범위에서 수행하지 않았다.
 
 ## 고정한 의존성
 

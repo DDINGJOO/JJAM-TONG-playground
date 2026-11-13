@@ -1,7 +1,7 @@
 name: jjamtong-sandbox
 services:
   postgres:
-    image: postgres:17.11-alpine
+    image: postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0
     environment:
       POSTGRES_USER: lab
       POSTGRES_PASSWORD: synthetic-local-only
@@ -16,7 +16,7 @@ services:
     mem_limit: 384m
     cpus: 1
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
     command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -26,7 +26,7 @@ services:
     mem_limit: 128m
     cpus: 0.5
   kafka:
-    image: apache/kafka:4.3.2
+    image: apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
     environment:
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
       KAFKA_NODE_ID: 1

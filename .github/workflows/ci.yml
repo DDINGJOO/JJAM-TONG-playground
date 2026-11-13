@@ -35,11 +35,12 @@ jobs:
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '21.0.13+9'
 
       - name: Check Python and Compose inputs
         run: |
           python3 -m compileall -q scripts
+          python3 -m unittest discover -s scripts -p 'test_*.py' -v
           python3 scripts/verify.py --check-parser
           docker compose config --quiet
           docker compose -f compose.execution.yaml config --quiet

@@ -2,7 +2,7 @@
 """Bounded, destructive ONLY to this project's own Redis/Kafka process state.
 No volume deletion; stopped dependencies are restored in finally blocks.
 """
-import argparse, datetime, hashlib, json, subprocess, time, urllib.error, urllib.request
+import argparse, datetime, hashlib, json, subprocess, time, urllib.error, urllib.request, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 API="http://127.0.0.1:28180"; WORKER="http://127.0.0.1:28181"
@@ -81,6 +81,19 @@ def verify_parser_fixtures():
 
 def postgres_admin(sql):
     return compose("exec","-T","postgres","psql","-U","lab","-d","postgres","-v","ON_ERROR_STOP=1","-c",sql,capture=True)
+
+def verify_artifact(directory, identity):
+    """Cross-check final JAR bytes, embedded build ID and external identity."""
+    jar=directory/(identity["module"]+".jar")
+    assert hashlib.sha256(jar.read_bytes()).hexdigest()==identity["artifactSha256"],"Artifact hash differs"
+    sidecar=dict(line.split("=",1) for line in (directory/(identity["module"]+".properties")).read_text().splitlines() if line)
+    for field in ("repository","revision","build","module","artifactSha256","sourceState"):
+        assert sidecar.get(field)==identity[field],"Sidecar differs: "+field
+    with zipfile.ZipFile(jar) as archive:
+        manifest=archive.read("META-INF/MANIFEST.MF").decode("utf-8")
+    main=manifest.replace("\r\n","\n").replace("\n ","").split("\n\n",1)[0]
+    attributes=dict(line.split(": ",1) for line in main.splitlines() if ": " in line)
+    assert attributes.get("JJAM-Build-Id")==identity["build"],"Embedded manifest build ID differs"
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--no-start",action="store_true");parser.add_argument("--check-parser",action="store_true");args=parser.parse_args()
@@ -193,6 +206,8 @@ def main():
     check("update-delete-cache-and-projection",crud)
     def evidence():
         report=json.loads((local/"build-results.json").read_text());artifacts=report["artifacts"]
+        for identity in artifacts:
+            verify_artifact(local/"artifacts"/identity["build"],identity)
         for base,module in ((API,"board-api"),(WORKER,"activity-worker")):
             s,_,b=request("/evidence/build",base=base)
             assert s==200 and b["artifactDigestVerified"] is True and b["analysisLinkStatus"]=="UNRESOLVED",b
@@ -204,7 +219,7 @@ def main():
             variants=[a for a in artifacts if a["module"]==module]
             assert len({a["build"] for a in variants})>=2,"Build both sandbox-b1 and sandbox-b2 first"
             assert len({a["artifactSha256"] for a in variants})>=2
-        return {"services":2,"distinct_builds":2,"digests_verified":True,"analysis_link":"UNRESOLVED"}
+        return {"services":2,"distinct_builds":2,"digests_verified":True,"archive_manifests_verified":True,"sidecars_verified":True,"analysis_link":"UNRESOLVED"}
     check("deployed-artifact-and-two-build-identities",evidence)
     after=subprocess.run(["docker","ps","--format","{{.ID}} {{.Names}}"],check=True,text=True,capture_output=True).stdout.splitlines()
     assert unrelated.issubset(set(after)),"An unrelated container changed/disappeared"
