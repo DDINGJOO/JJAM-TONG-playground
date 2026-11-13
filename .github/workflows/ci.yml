@@ -1,0 +1,70 @@
+name: Playground CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playground-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-msa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the test application
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Check out the pinned observation contract
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: DDINGJOO/JJAM-TONG
+          ref: da7921926eb106512a52668442d3d8d3cb3fbc96
+          path: .local/platform
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Check Python and Compose inputs
+        run: |
+          python3 -m compileall -q scripts
+          python3 scripts/verify.py --check-parser
+          docker compose config --quiet
+          docker compose -f compose.execution.yaml config --quiet
+
+      - name: Build and test the library and both application builds
+        run: |
+          python3 .local/platform/libraries/evidence-contract-java/build.py
+          python3 scripts/build.py --library .local/platform/libraries/evidence-contract-java/build/evidence-contract.jar
+
+      - name: Exercise nine MSA integration scenarios
+        run: python3 scripts/verify.py
+
+      - name: Preserve synthetic build and verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playground-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            .local/build-results.json
+            .local/verification-results.json
+            .local/artifacts/**/*.properties
+
+      - name: Stop this job's local stack
+        if: always()
+        run: docker compose down

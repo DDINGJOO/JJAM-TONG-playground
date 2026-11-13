@@ -1,6 +1,11 @@
-# JJAM-TONG MSA 관측 대상
+# JJAM-TONG Playground
 
-JJAM-TONG 라이브러리를 로컬에서 적용할 별도 합성 프로젝트다. 게시판 API와 활동 기록 워커가 실제 Kafka·Redis·PostgreSQL을 사용한다. 업무 코드는 이 저장소에 두고, 관측 플랫폼과 라이브러리는 JJAM-TONG 저장소에서 개발한다.
+[JJAM-TONG](https://github.com/DDINGJOO/JJAM-TONG)의 관측성 라이브러리와 연동 도구를 시험하는 별도 MSA 프로젝트다. 게시판 API와 활동 기록 워커가 실제 Kafka·Redis·PostgreSQL을 사용한다. 대상 앱은 이 저장소에서, 관측 플랫폼과 라이브러리는 JJAM-TONG 저장소에서 개발한다.
+
+| 저장소 | 역할 |
+| --- | --- |
+| [JJAM-TONG](https://github.com/DDINGJOO/JJAM-TONG) | 관측 라이브러리·분석기 연동·버전별 근거 저장·조회 |
+| [JJAM-TONG-playground](https://github.com/DDINGJOO/JJAM-TONG-playground) | 라이브러리를 적용할 테스트 앱·로컬 인프라·장애 재현 |
 
 이 앱은 운영 서비스가 아니다. 인증과 권한 모델은 구현하지 않았으며, 호스트에는 `127.0.0.1` 포트만 연다. 예제 데이터와 로컬 DB 자격증명은 모두 합성 값이다.
 
@@ -29,15 +34,20 @@ API readiness는 DB를 확인한다. Redis와 Kafka 장애만으로 글 저장�
 
 ## 로컬 실행
 
-Docker·Python 3·JDK 17 이상이 필요하다. 아래 명령은 이 대상 저장소의 루트에서 실행한다. 호스트 Maven 설치 없이 Maven 컨테이너로 빌드한다. 먼저 JJAM-TONG 저장소에서 버전 계약 라이브러리 JAR을 만든다. 아래 변수에는 각자 실제 위치를 넣는다.
+Docker Compose v2·Python 3·JDK 17 이상이 필요하다. Docker 엔진을 먼저 실행한다. JDK의 `java`, `javac`, `jar` 명령을 PATH에서 찾거나 `JAVA_HOME`으로 지정할 수 있어야 한다. 호스트 Maven 설치 없이 Maven 컨테이너로 빌드한다. 아래 명령은 공개 저장소 두 개를 내려받아 계약 라이브러리를 만든 뒤 테스트 앱을 빌드한다. 플랫폼 코드는 Git에서 제외한 `.local/platform`에 둔다.
 
 ```sh
-export JJAM_PLATFORM_DIR=/path/to/JJAM-TONG
-python3 "$JJAM_PLATFORM_DIR/libraries/evidence-contract-java/build.py" --java-home /path/to/jdk-17
-python3 scripts/build.py --library "$JJAM_PLATFORM_DIR/libraries/evidence-contract-java/build/evidence-contract.jar"
+git clone https://github.com/DDINGJOO/JJAM-TONG-playground.git
+cd JJAM-TONG-playground
+git clone https://github.com/DDINGJOO/JJAM-TONG.git .local/platform
+git -C .local/platform checkout --detach da7921926eb106512a52668442d3d8d3cb3fbc96
+python3 .local/platform/libraries/evidence-contract-java/build.py
+python3 scripts/build.py --library .local/platform/libraries/evidence-contract-java/build/evidence-contract.jar
 docker compose config --quiet
 python3 scripts/verify.py
 ```
+
+이미 두 저장소가 있다면 기존 JJAM-TONG 경로의 계약 JAR을 `--library`로 지정해도 된다. 위 커밋은 재현을 위한 계약 라이브러리 기준이며, 플랫폼의 최신 구현을 뜻하지 않는다. `verify.py`는 앱과 인프라를 실제로 띄우고 Redis·Kafka 중지, 활동 DB 연결 차단을 포함한 9개 시나리오를 실행한다. 합성 게시글·이벤트와 로컬 볼륨은 실행 후에도 남는다.
 
 `scripts/build.py`는 라이브러리를 대상 저장소의 `.local/m2`에만 설치한다. `sandbox-b1`과 `sandbox-b2` 빌드를 각각 만들며, 빌드 ID를 JAR manifest에 넣어 최종 파일 내용과 해시값(digest)이 다르게 만들어지는지 확인한다. 두 빌드는 같은 소스 revision을 사용할 수 있다. 소스 변경 전후 비교와 자동 메서드 분석을 검증했다는 뜻은 아니다.
 
@@ -54,6 +64,19 @@ docker compose down
 ```
 
 로그, Maven 캐시, 빌드 JAR, 외부 빌드 식별 정보 파일(sidecar)과 원시 검증 보고서는 `.local/`에 저장하며 Git에서 제외한다. 다른 프로젝트를 정리하거나 volume을 지우는 명령은 사용하지 않는다.
+
+## GitHub에서 자동으로 검사하는 범위
+
+[Playground CI](.github/workflows/ci.yml)는 `main` push·Pull Request·수동 실행에서 계약 라이브러리를 고정 커밋으로 빌드하고 앱의 두 빌드를 만든다. Java 테스트, Kafka 출력 파서 검사, 로컬 MSA의 9개 통합 시나리오를 실행한다. 사용한 Actions도 커밋 해시로 고정한다.
+
+빌드 결과에는 저장소 URL·Git 커밋·빌드 ID·모듈·최종 JAR SHA-256을 남긴다. CI는 빌드·통합 검사 보고서와 sidecar를 Actions artifact에 7일간 보관한다. CI 로그와 artifact는 공개 저장소의 합성 검증 자료이므로 실제 요청·자격증명·개인정보를 입력하지 않는다. CI는 완료 후 자기 Compose 리소스를 중지한다.
+
+여기까지는 **테스트 앱의 빌드·검증 자동화**다. 메서드 분석 결과의 JJAM-TONG 서버 업로드, 지속적인 Trace 수집과 화면 갱신은 아직 연결하지 않았다. Kubernetes·AWS 배포도 이 workflow에서 수행하지 않는다. workflow에는 저장소 읽기 권한만 주며 배포용 secret을 요구하지 않는다. 권한과 이벤트 설정은 [GitHub의 토큰 권한 문서](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)와 [실행 이벤트 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)를 따른다.
+
+## 추가 실험 모듈
+
+- [실행 모델 실험](EXECUTION-FIXTURE.md): MVC 일반 스레드·가상 스레드·Netty와 이벤트 문맥 전달을 비교한다. 기본 게시판 서비스와 별도 포트·테이블을 사용하며 기본 CI에서 이 실험을 실행하지는 않는다.
+- [메서드 관측 fixture](method-fixture/README.md): 외부 의존성 없는 Java 코드와 A/B 소스 변형을 제공한다. 두 변형은 같은 Git 커밋에서 빌드할 수 있으며, 서로 다른 소스·JAR 해시로 구분한다.
 
 ## 검사할 시나리오
 

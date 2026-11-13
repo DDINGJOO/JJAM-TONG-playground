@@ -1,6 +1,7 @@
 .git
 **/target
 .local/m2
+.local/platform
 .local/reports
 .local/logs
 __pycache__

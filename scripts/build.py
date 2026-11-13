@@ -32,7 +32,7 @@ def main():
             source=ROOT/module/"target"/f"{module}-0.1.0-SNAPSHOT.jar"
             jar=dest/f"{module}.jar";shutil.copy2(source,jar)
             digest=hashlib.sha256(jar.read_bytes()).hexdigest()
-            identity={"repository":"local:jjamtong-sandbox","revision":revision,"build":build_id,"module":module,"artifactSha256":digest,"sourceState":"dirty" if dirty else "clean"}
+            identity={"repository":"https://github.com/DDINGJOO/JJAM-TONG-playground","revision":revision,"build":build_id,"module":module,"artifactSha256":digest,"sourceState":"dirty" if dirty else "clean"}
             (dest/f"{module}.properties").write_text("".join(f"{k}={v}\n" for k,v in identity.items()),encoding="utf-8")
             results.append({**identity,"bytes":jar.stat().st_size,"build_seconds":round(time.monotonic()-started,3)})
     report={"maven_image":MAVEN,"contract_sha256":hashlib.sha256(args.library.read_bytes()).hexdigest(),"artifacts":results}

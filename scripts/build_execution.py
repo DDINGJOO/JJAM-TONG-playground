@@ -44,7 +44,7 @@ def main():
     for module in ("execution-mvc", "execution-netty"):
         jar = destination / f"{module}.jar"
         shutil.copy2(ROOT / module / "target" / f"{module}-0.1.0-SNAPSHOT.jar", jar)
-        identity = {"repository": "local:jjamtong-sandbox", "revision": revision, "build": args.build_id, "module": module,
+        identity = {"repository": "https://github.com/DDINGJOO/JJAM-TONG-playground", "revision": revision, "build": args.build_id, "module": module,
                     "artifactSha256": hashlib.sha256(jar.read_bytes()).hexdigest(), "sourceState": "clean"}
         (destination / f"{module}.properties").write_text("".join(f"{k}={v}\n" for k, v in identity.items()), encoding="utf-8")
         with zipfile.ZipFile(jar) as archive:

@@ -80,7 +80,7 @@ def main():
                 if major != 61: raise RuntimeError("Expected Java 17 class format")
                 class_files.append({"path": entry, "majorVersion": major, "sha256": sha256(content)})
         identity = {
-            "schemaVersion": 1, "repository": "local:jjamtong-sandbox", "revision": revision,
+            "schemaVersion": 1, "repository": "https://github.com/DDINGJOO/JJAM-TONG-playground", "revision": revision,
             "sourceState": "dirty" if dirty else "clean", "variant": args.variant, "sourceDigest": source_digest,
             "sourceFiles": source_files, "build": build_id, "module": "method-fixture",
             "artifact": "method-fixture.jar", "artifactSha256": sha256(artifact.read_bytes()), "artifactBytes": artifact.stat().st_size,
