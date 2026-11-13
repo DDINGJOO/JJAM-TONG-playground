@@ -22,7 +22,7 @@ public final class Service {
     }
 
     private void validate(String key) {
-        RefreshPolicy.validate(key);
+        RefreshPolicy.validateInput(key);
         if ("denied".equals(key)) throw new Denied();
     }
 

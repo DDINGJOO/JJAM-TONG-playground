@@ -4,13 +4,13 @@ package fixture.board;
 final class RefreshPolicy {
     private RefreshPolicy() { }
 
-    static void validate(String key) {
-        legacyCheck(key);
-    }
-
-    private static void legacyCheck(String key) {
-        if (key == null || key.isBlank()) {
+    static void validateInput(String key) {
+        if (!hasKey(key)) {
             throw new IllegalArgumentException("A fixture key is required");
         }
+    }
+
+    private static boolean hasKey(String key) {
+        return key != null && !key.isBlank();
     }
 }
