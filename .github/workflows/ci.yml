@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: DDINGJOO/JJAM-TONG
-          ref: da7921926eb106512a52668442d3d8d3cb3fbc96
+          ref: d9f8e71f997f25500e7df5d952dc87b9ee6896c7
           path: .local/platform
           persist-credentials: false
 
@@ -50,8 +50,31 @@ jobs:
           python3 .local/platform/libraries/evidence-contract-java/build.py
           python3 scripts/build.py --library .local/platform/libraries/evidence-contract-java/build/evidence-contract.jar
 
+      - name: Build and verify the static method analyzers
+        run: |
+          python3 .local/platform/tools/java-call-analysis/build.py
+          python3 .local/platform/tools/java-call-analysis/verify.py --java-home "$JAVA_HOME"
+          PYTHONPATH=.local/platform python3 -m unittest tools.test_github_evidence_publish -v
+
+      - name: Analyze this exact commit's Java method fixture
+        env:
+          PYTHONPATH: .local/platform
+        run: |
+          python3 -m tools.github_evidence_publish \
+            --target-root "$GITHUB_WORKSPACE" --java-home "$JAVA_HOME" \
+            --output "$GITHUB_WORKSPACE/.local/method-evidence-bundle"
+
       - name: Exercise nine MSA integration scenarios
         run: python3 scripts/verify.py
+
+      - name: Publish the immutable method-analysis bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: jjamtong-method-index-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+          path: .local/method-evidence-bundle/
 
       - name: Preserve synthetic build and verification evidence
         if: always()

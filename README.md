@@ -71,7 +71,11 @@ docker compose down
 
 빌드 결과에는 저장소 URL·Git 커밋·빌드 ID·모듈·최종 JAR SHA-256을 남긴다. 각 JAR의 실제 해시와 내부 manifest의 빌드 ID를 외부 sidecar·빌드 보고서와 대조한다. CI는 빌드·통합 검사 보고서와 sidecar를 Actions artifact에 7일간 보관한다. CI 로그와 artifact는 공개 저장소의 합성 검증 자료이므로 실제 요청·자격증명·개인정보를 입력하지 않는다. CI는 완료 후 자기 Compose 리소스를 중지한다.
 
-여기까지는 **테스트 앱의 빌드·검증 자동화**다. 메서드 분석 결과의 JJAM-TONG 서버 업로드, 지속적인 Trace 수집과 화면 갱신은 아직 연결하지 않았다. Kubernetes·AWS 배포도 이 workflow에서 수행하지 않는다. workflow에는 저장소 읽기 권한만 주며 배포용 secret을 요구하지 않는다. 권한과 이벤트 설정은 [GitHub의 토큰 권한 문서](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)와 [실행 이벤트 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)를 따른다.
+CI는 같은 커밋의 `method-fixture`도 빌드하고 JavaParser·WALA로 전체 재분석한다. 메서드 색인과 GitHub 실행 정보를 담은 두 JSON 파일을 `jjamtong-method-index-실행ID-회차` artifact로 발행한다. 코드 본문과 실행 JAR은 이 artifact에 넣지 않는다. 분석에 실패하면 새 메서드 근거를 발행하지 않는다.
+
+JJAM-TONG의 로컬 수집기가 이 artifact를 가져와 저장소·커밋·실행 회차·해시를 검사한 뒤 PostgreSQL에 버전별로 저장한다. 수집기와 DB는 로컬에서 별도로 실행해야 하며, Actions가 로컬 DB에 직접 접속하지는 않는다. 분석 범위는 외부 의존성이 없는 **`method-fixture`의 Java 17 plain JAR**이다. 게시판·활동 서비스의 Spring Boot 실행 JAR 분석, 지속적인 Trace 수집과 화면 갱신은 이 연결에 포함하지 않는다.
+
+Kubernetes·AWS 배포도 이 workflow에서 수행하지 않는다. workflow에는 저장소 읽기 권한만 주며 배포용 secret을 요구하지 않는다. 권한과 이벤트 설정은 [GitHub의 토큰 권한 문서](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token)와 [실행 이벤트 문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)를 따른다.
 
 ## 추가 실험 모듈
 
