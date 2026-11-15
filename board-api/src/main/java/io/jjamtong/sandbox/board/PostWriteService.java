@@ -54,7 +54,7 @@ class PostWriteService {
     }
 
     private String normalizeTitle(String title) {
-        return validate(title,"title");
+        return validate(title,"title").strip();
     }
 
     private String validate(String text, String field) {

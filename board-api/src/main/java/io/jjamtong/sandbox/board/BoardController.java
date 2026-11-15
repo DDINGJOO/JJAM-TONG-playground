@@ -86,11 +86,9 @@ class BoardController {
         return jdbc.queryForList("SELECT event_id::text,published,attempts FROM outbox WHERE post_id=?::uuid ORDER BY created_at", postId);
     }
 
-    @PostMapping("/_test/replay/{eventId}")
-    Map<String, String> replay(@PathVariable String eventId) throws Exception {
-        requireFaults();
-        publisher.replay(eventId);
-        return Map.of("replayed", eventId);
+    @GetMapping("/posts/summary")
+    Map<String, String> summary() {
+        return Map.of("service", "board-api", "version", "v2");
     }
 
     private void requireFaults() {
