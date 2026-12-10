@@ -1,0 +1,3 @@
+rootProject.name = 'gradle-source-validation'
+include 'billing'
+project(':billing').projectDir = file('gradle-validation/components/billing')
